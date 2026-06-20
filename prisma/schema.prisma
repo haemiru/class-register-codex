@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  ADMIN
+}
+
+enum LectureStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  PAYMENT_FAILED
+  EXPIRED
+  CANCELLED
+  REVIEW_REQUIRED
+}
+
+enum PaymentProvider {
+  MOCK
+  TOSS
+}
+
+enum PaymentStatus {
+  INITIATED
+  APPROVED
+  FAILED
+  CANCELLED
+  REFUNDED
+  REVIEW_REQUIRED
+}
+
+enum PaymentEventResult {
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         AdminRole @default(ADMIN)
+  lectures     Lecture[]
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@map("admin_users")
+}
+
+model Lecture {
+  id                   String        @id @default(cuid())
+  topic                String        @db.VarChar(120)
+  description          String        @db.Text
+  startsAt             DateTime      @db.Timestamptz(3)
+  endsAt               DateTime      @db.Timestamptz(3)
+  venue                String        @db.VarChar(200)
+  capacity             Int
+  occupiedCount        Int           @default(0)
+  confirmedCount       Int           @default(0)
+  feeAmount            Int
+  registrationClosesAt DateTime?     @db.Timestamptz(3)
+  status               LectureStatus @default(DRAFT)
+  version              Int           @default(0)
+  createdById          String
+  createdBy            AdminUser     @relation(fields: [createdById], references: [id])
+  registrations        Registration[]
+  createdAt            DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([status, startsAt])
+  @@map("lectures")
+}
+
+model Registration {
+  id                   String             @id @default(cuid())
+  lectureId            String
+  lecture              Lecture            @relation(fields: [lectureId], references: [id])
+  orderId              String             @unique @db.VarChar(64)
+  status               RegistrationStatus @default(PENDING_PAYMENT)
+  participantName      String             @db.VarChar(80)
+  participantEmail     String             @db.VarChar(254)
+  participantPhone     String             @db.VarChar(20)
+  agreedTermsAt        DateTime           @db.Timestamptz(3)
+  agreedPrivacyAt      DateTime           @db.Timestamptz(3)
+  priceSnapshot        Int
+  holdExpiresAt        DateTime           @db.Timestamptz(3)
+  lookupTokenHash      String             @db.VarChar(64)
+  confirmedAt          DateTime?          @db.Timestamptz(3)
+  cancelledAt          DateTime?          @db.Timestamptz(3)
+  payment              Payment?
+  createdAt            DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([lectureId, status])
+  @@index([status, holdExpiresAt])
+  @@map("registrations")
+}
+
+model Payment {
+  id                   String          @id @default(cuid())
+  registrationId       String          @unique
+  registration         Registration    @relation(fields: [registrationId], references: [id])
+  provider             PaymentProvider
+  providerPaymentKey   String?         @unique @db.VarChar(200)
+  orderId              String          @unique @db.VarChar(64)
+  amount               Int
+  status               PaymentStatus   @default(INITIATED)
+  method               String?         @db.VarChar(40)
+  approvedAt           DateTime?       @db.Timestamptz(3)
+  failureCode          String?         @db.VarChar(80)
+  failureMessage       String?         @db.VarChar(300)
+  providerPayload      Json?
+  events               PaymentEvent[]
+  createdAt            DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([provider, status])
+  @@map("payments")
+}
+
+model PaymentEvent {
+  id              String             @id @default(cuid())
+  paymentId       String
+  payment         Payment            @relation(fields: [paymentId], references: [id])
+  provider        PaymentProvider
+  providerEventId String             @db.VarChar(200)
+  type            String             @db.VarChar(80)
+  payloadHash     String             @db.VarChar(64)
+  processedAt     DateTime?          @db.Timestamptz(3)
+  result          PaymentEventResult
+  createdAt       DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@unique([provider, providerEventId])
+  @@map("payment_events")
+}
+
+model IdempotencyRecord {
+  id           String   @id @default(cuid())
+  scope        String   @db.VarChar(80)
+  key          String   @db.VarChar(100)
+  requestHash  String   @db.VarChar(64)
+  resourceId   String?  @db.VarChar(64)
+  responseCode Int?
+  responseBody Json?
+  expiresAt    DateTime @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([scope, key])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}

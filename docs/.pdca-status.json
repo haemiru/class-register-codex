@@ -1,0 +1,58 @@
+{
+  "version": "2.0",
+  "lastUpdated": "2026-06-20T10:18:32.095Z",
+  "activeFeatures": [
+    "class-registration-payment"
+  ],
+  "primaryFeature": "class-registration-payment",
+  "features": {
+    "class-registration-payment": {
+      "phase": "plan",
+      "matchRate": null,
+      "iterationCount": 0,
+      "documents": {},
+      "taskChain": [
+        {
+          "phase": "plan",
+          "status": "active",
+          "createdAt": "2026-06-20T10:18:32.093Z"
+        },
+        {
+          "phase": "design",
+          "status": "pending",
+          "createdAt": "2026-06-20T10:18:32.093Z"
+        },
+        {
+          "phase": "do",
+          "status": "pending",
+          "createdAt": "2026-06-20T10:18:32.093Z"
+        },
+        {
+          "phase": "check",
+          "status": "pending",
+          "createdAt": "2026-06-20T10:18:32.093Z"
+        },
+        {
+          "phase": "report",
+          "status": "pending",
+          "createdAt": "2026-06-20T10:18:32.093Z"
+        }
+      ],
+      "timestamps": {
+        "started": "2026-06-20T10:18:32.095Z",
+        "lastUpdated": "2026-06-20T10:18:32.095Z"
+      }
+    }
+  },
+  "pipeline": {
+    "currentPhase": 1,
+    "level": "Starter",
+    "phaseHistory": []
+  },
+  "session": {
+    "startedAt": "2026-06-20T10:18:32.088Z",
+    "onboardingCompleted": false,
+    "lastActivity": "2026-06-20T10:18:32.095Z"
+  },
+  "history": []
+}
