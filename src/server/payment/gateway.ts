@@ -15,7 +15,7 @@ class MockGateway implements PaymentGateway {
     };
   }
 
-  async get(paymentKey: string) {
+  async get(paymentKey: string): Promise<ConfirmedPayment> {
     throw new AppError("PAYMENT_NOT_FOUND", `Mock payment ${paymentKey} not found`, 404);
   }
 }
@@ -68,10 +68,10 @@ function normalizeToss(raw: Record<string, unknown>): ConfirmedPayment {
     method: String(raw.method ?? "CARD"),
     approvedAt: new Date(String(raw.approvedAt)),
     raw: {
-      status: raw.status,
-      method: raw.method,
-      totalAmount: raw.totalAmount,
-      approvedAt: raw.approvedAt,
+      status: String(raw.status ?? ""),
+      method: String(raw.method ?? ""),
+      totalAmount: Number(raw.totalAmount),
+      approvedAt: String(raw.approvedAt ?? ""),
     },
   };
 }

@@ -1,3 +1,5 @@
+import type { Prisma } from "@prisma/client";
+
 export type ConfirmPaymentInput = {
   paymentKey: string;
   orderId: string;
@@ -11,7 +13,7 @@ export type ConfirmedPayment = {
   amount: number;
   method: string;
   approvedAt: Date;
-  raw: Record<string, unknown>;
+  raw: Prisma.InputJsonObject;
 };
 
 export interface PaymentGateway {
